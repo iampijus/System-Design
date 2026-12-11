@@ -25,7 +25,7 @@ public class ParkingLot {
         if(spot==null){
             throw new RuntimeException("No available spot to park the vehicle.");
         }
-        spot.setVehicle(vehicle);
+        spot.parkVehicle(vehicle);
         ParkingTicket ticket=new ParkingTicket(LocalDateTime.now(),vehicle,spot);
         return ticket;
     }
@@ -34,8 +34,14 @@ public class ParkingLot {
         if (ticket == null) {
             throw new IllegalArgumentException("Parking ticket cannot be null.");
         }
+        if (ticket.getExitTime() != null) {
+            throw new IllegalStateException("Vehicle has already exited.");
+        }
+
+        double fee = feeCalculator.calculateFee(ticket, hours);
+        ticket.setExitTime(LocalDateTime.now());
         ParkingSpot spot=ticket.getParkingSpot();
-        spot.setVehicle(null);
-        return feeCalculator.calculateFee(ticket,hours);
+        spot.removeVehicle();
+        return fee;
     }
 }
